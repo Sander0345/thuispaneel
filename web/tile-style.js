@@ -54,5 +54,10 @@ export default `
 @media(max-width:900px){.t-main{gap:8px;padding-left:12px;padding-right:35px}.t-glyph{width:36px;height:36px}.t-glyph svg{width:27px;height:27px}.t-copy strong{font-size:14px}.t-more{right:0;top:0}}
 @media(max-width:760px){.t-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:465px){.t-grid{gap:7px}.t-main{grid-template-columns:1fr;gap:6px;padding:12px 12px 2px;align-content:start}.t-copy strong{font-size:13px}.t-copy small{font-size:10.5px}.t-glyph{height:32px;width:32px;border-radius:10px}.t-card .t-dim{margin:0 8px 0;gap:3px;grid-template-columns:14px minmax(20px,1fr) 35px}.t-sheet{width:100%;max-width:100%;max-height:88vh;max-height:88dvh;inset:auto 0 0;border-radius:23px 23px 0 0;margin:0}.t-sheet-in{max-height:88vh;max-height:88dvh}.t-sheet-body{padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+@media(orientation:portrait) and (min-width:650px) and (max-width:1100px){
+ .home-accessories{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-accessories .t-card{min-height:clamp(126px,12.2vh,150px)}
+ .home-accessories .t-main{padding:16px 43px 4px 17px;gap:14px}.home-accessories .t-glyph{width:46px;height:46px}.home-accessories .t-glyph svg{width:32px;height:32px}
+ .home-accessories .t-copy strong{font-size:17px}.home-accessories .t-copy small{font-size:13px}.home-accessories .t-card .t-dim{margin:0 15px 8px}
+}
 @media(prefers-reduced-motion:reduce){.t-blades{animation:none!important}.t-glyph{transition:none}}
 `;

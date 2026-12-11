@@ -1,5 +1,5 @@
-import {escape as e} from './model.js?v=2.1';
-import {icon} from './art.js?v=2.1';
+import {escape as e} from './model.js?v=2.2';
+import {icon} from './art.js?v=2.2';
 
 const darkAt=1, brightAt=4, darkDelay=8000, brightDelay=3000, peekDelay=60000;
 

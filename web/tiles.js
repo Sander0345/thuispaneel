@@ -1,4 +1,4 @@
-import {rooms, spots, tvLights, fields, active, escape as esc} from './model.js?v=2.1';
+import {rooms, spots, tvLights, fields, active, escape as esc} from './model.js?v=2.2';
 
 const groups = {
   woon: { name:'Woonkamer', room:'woon', description:'4 spots', icon:'spots', tone:'wheat', keys:spots },
@@ -8,7 +8,7 @@ const groups = {
   tv: { name:'Tv-verlichting', room:'woon', description:'Ledstrip en 2 Play Bars', icon:'tvlight', tone:'orchid', keys:tvLights },
   fan: { name:'Plafondventilator', room:'slaap', description:'Slaapkamer', icon:'fan', tone:'mint', keys:['fan'] }
 };
-const homeOrder=['woon','gang','bad','slaap','tv','fan'];
+const homeOrder=['woon','fan','gang','bad','slaap','tv'];
 const lampNames={w1:'Spot 1',w2:'Spot 2',w3:'Spot 3',w4:'Spot 4',b1:'Spot 1',b2:'Spot 2',s1:'Spot 1',s2:'Spot 2',slamp:'Slaapkamerlamp',gang:'Ganglamp',strip:'Ledstrip achter de tv',play1:'Hue Play links',play2:'Hue Play rechts'};
 const roomName=id=>rooms.find(r=>r.key===id)?.name||'';
 const attrs=(c,k)=>c.states?.[c.map(k)]?.attributes||{};

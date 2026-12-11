@@ -1,6 +1,6 @@
-import {all,welcome,parts,active,escape as e} from './model.js?v=2.1';
-import {icon} from './art.js?v=2.1';
-import {atmosphere} from './atmosphere.js?v=2.1';
+import {all,welcome,parts,active,escape as e} from './model.js?v=2.2';
+import {icon} from './art.js?v=2.2';
+import {atmosphere} from './atmosphere.js?v=2.2';
 
 const shortDay=(date,tz)=>new Intl.DateTimeFormat('nl-NL',{weekday:'short',timeZone:tz}).format(new Date(date+'T12:00:00Z')).replace('.','');
 const degree=n=>Number.isFinite(n)?Math.round(n)+'°':'—';
@@ -46,7 +46,7 @@ export function miniEvent(event,tz,now){
 const fmtDay=(d,tz)=>new Intl.DateTimeFormat('nl-NL',{timeZone:tz,weekday:'short',day:'numeric',month:'short'}).format(d);
 export function glance(host){const a=host.c.alarm,f=miniEvent(host.events?.[0],host.c.timezone,new Date());
  const mini=(act,i,k,v,sub)=>'<button class="glance" data-a="'+act+'"><span class="glance-icon '+i+'">'+icon(i,23)+'</span><span class="glance-body"><span>'+e(k)+'</span><strong>'+e(v)+'</strong><small>'+e(sub)+'</small></span>'+icon('arrow',15)+'</button>';
- return '<div class="glances">'+mini('nav:agenda','cal','Agenda',f?.title||'Geen afspraak',f?.time||host.agMsg||'Open weekoverzicht')+mini('nav:alarm','alarm','Slaapkamerwekker',a.enabled?a.time:'Wekker uit',a.enabled?a.repeat+' · Google Nest Hub':'Instellen op de Nest Hub')+'</div>';
+ return '<div class="glances">'+mini('nav:agenda','cal','Agenda',f?.title||'Geen afspraak',f?.time||host.agMsg||'Open weekoverzicht')+mini('nav:alarm','alarm','Slaapkamerwekker',a.enabled?a.time:'Wekker uit',a.enabled?a.repeat+' · Google Nest Hub':'Google Nest Hub · Slaapkamer')+'</div>';
 }
 export function fullWeather(host){
  const w=freshWx(host);
