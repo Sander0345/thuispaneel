@@ -1,0 +1,250 @@
+# De koppelingen worden gekozen op het dashboard. Lege velden bedienen niets.
+input_text:
+  tp_w1:
+    name: "Thuis · Woonkamer · Spot 1"
+    max: 180
+  tp_w2:
+    name: "Thuis · Woonkamer · Spot 2"
+    max: 180
+  tp_w3:
+    name: "Thuis · Woonkamer · Spot 3"
+    max: 180
+  tp_w4:
+    name: "Thuis · Woonkamer · Spot 4"
+    max: 180
+  tp_strip:
+    name: "Thuis · Woonkamer · Ledstrip achter de tv, 55 inch"
+    max: 180
+  tp_play1:
+    name: "Thuis · Woonkamer · Hue Play links"
+    max: 180
+  tp_play2:
+    name: "Thuis · Woonkamer · Hue Play rechts"
+    max: 180
+  tp_gang:
+    name: "Thuis · Gang · Ganglamp"
+    max: 180
+  tp_b1:
+    name: "Thuis · Badkamer · Spot 1"
+    max: 180
+  tp_b2:
+    name: "Thuis · Badkamer · Spot 2"
+    max: 180
+  tp_s1:
+    name: "Thuis · Slaapkamer · Spot 1"
+    max: 180
+  tp_s2:
+    name: "Thuis · Slaapkamer · Spot 2"
+    max: 180
+  tp_slamp:
+    name: "Thuis · Slaapkamer · Slaapkamerlamp"
+    max: 180
+  tp_lg:
+    name: "Thuis · Woonkamer · LG tv"
+    max: 180
+  tp_samsung:
+    name: "Thuis · Slaapkamer · Samsung tv"
+    max: 180
+  tp_apple:
+    name: "Thuis · Slaapkamer · Apple TV"
+    max: 180
+  tp_fan:
+    name: "Thuis · Slaapkamer · Plafondventilator"
+    max: 180
+  tp_nest:
+    name: "Thuis · Slaapkamer · Google Nest Hub"
+    max: 180
+  tp_sync:
+    name: "Thuis · Hue Sync · Beeldsynchronisatie"
+    max: 180
+  tp_area:
+    name: "Thuis · Hue Sync · Entertainmentruimte"
+    max: 180
+  tp_tvarea:
+    name: "Thuis · Hue Sync · Ruimte met alleen tv-verlichting"
+    max: 180
+  tp_allarea:
+    name: "Thuis · Hue Sync · Ruimte met alle woonkamerspots"
+    max: 180
+  tp_calendar:
+    name: "Thuis · Agenda · Agenda"
+    max: 180
+  tp_gestopt:
+    name: "Thuis · Wekker gestopt op"
+    max: 12
+  tp_geluid_dag:
+    name: "Thuis · Laatste weksignaal"
+    max: 12
+  tp_cast_dag:
+    name: "Thuis · Laatste wekkerweergave"
+    max: 12
+input_datetime:
+  tp_wekker:
+    name: Thuis wektijd
+    has_date: false
+    has_time: true
+input_boolean:
+  tp_wekker_actief:
+    name: Thuis slaapkamerwekker aan
+input_select:
+  tp_herhaling:
+    name: Thuis wekkerdagen
+    options: [Dagelijks, Werkdagen, Weekend]
+  tp_lichtduur:
+    name: Thuis zonsopkomst in minuten
+    options: ["20", "10", "30"]
+
+script:
+  tp_bewaar_wekker:
+    alias: Thuis wekker bewaren
+    mode: queued
+    sequence:
+      - condition: template
+        value_template: >-
+          {{ tijd is match('^([01][0-9]|2[0-3]):[0-5][0-9]:00$') and
+             herhaling in ['Dagelijks','Werkdagen','Weekend'] and duur|string in ['10','20','30'] }}
+      - action: input_boolean.turn_off
+        target: {entity_id: input_boolean.tp_wekker_actief}
+      - action: input_datetime.set_datetime
+        target: {entity_id: input_datetime.tp_wekker}
+        data: {time: "{{ tijd }}"}
+      - action: input_select.select_option
+        target: {entity_id: input_select.tp_herhaling}
+        data: {option: "{{ herhaling }}"}
+      - action: input_select.select_option
+        target: {entity_id: input_select.tp_lichtduur}
+        data: {option: "{{ duur|string }}"}
+      - if:
+          - condition: template
+            value_template: "{{ aan|bool(false) }}"
+        then:
+          - action: input_boolean.turn_on
+            target: {entity_id: input_boolean.tp_wekker_actief}
+
+  tp_nachtkast:
+    alias: Thuis toon nachtkast
+    mode: restart
+    sequence:
+      - variables:
+          hub: "{{ states('input_text.tp_nest') }}"
+      - condition: template
+        value_template: "{{ hub.startswith('media_player.') and has_value(hub) }}"
+      - action: cast.show_lovelace_view
+        data:
+          entity_id: "{{ hub }}"
+          dashboard_path: thuis-paneel
+          view_path: nachtkast
+
+  tp_weksignaal:
+    alias: Thuis weksignaal op de Nest Hub
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - variables:
+          hub: "{{ states('input_text.tp_nest') }}"
+      - condition: template
+        value_template: "{{ hub.startswith('media_player.') and has_value(hub) }}"
+      - action: media_player.play_media
+        target: {entity_id: "{{ hub }}"}
+        data:
+          media_content_id: media-source://media_source/local/thuispaneel-wekker.wav
+          media_content_type: audio/wav
+      - action: input_text.set_value
+        target: {entity_id: input_text.tp_geluid_dag}
+        data: {value: "{{ dag }}"}
+      - delay: "00:00:24"
+      - action: script.tp_nachtkast
+
+  tp_stop_wekker:
+    alias: Thuis wekker deze ochtend stoppen
+    mode: restart
+    sequence:
+      - action: input_text.set_value
+        target: {entity_id: input_text.tp_gestopt}
+        data: {value: "{{ dag }}"}
+      - if:
+          - condition: state
+            entity_id: script.tp_weksignaal
+            state: "on"
+        then:
+          - action: script.turn_off
+            target: {entity_id: script.tp_weksignaal}
+          - action: media_player.media_stop
+            target: {entity_id: "{{ states('input_text.tp_nest') }}"}
+            continue_on_error: true
+          - action: script.tp_nachtkast
+
+automation:
+  - id: tp_slaapkamerwekker_v1
+    alias: Thuis wekker en zonsopkomst in slaapkamer
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_boolean.tp_wekker_actief
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.tp_wekker_actief
+        state: "on"
+      - condition: template
+        value_template: "{{ has_value('input_datetime.tp_wekker') }}"
+    actions:
+      - variables:
+          duur: "{{ states('input_select.tp_lichtduur') | int(20) }}"
+          herhaal: "{{ states('input_select.tp_herhaling') }}"
+          target_dt: >-
+            {% set t = today_at(states('input_datetime.tp_wekker')) %}
+            {{ (t + timedelta(days=1) if as_timestamp(now()) >= as_timestamp(t) + 300 else t).isoformat() }}
+      - variables:
+          dag: "{{ as_datetime(target_dt).date().isoformat() }}"
+          wd: "{{ as_local(as_datetime(target_dt)).weekday() }}"
+          rest: "{{ (as_timestamp(target_dt) - as_timestamp(now())) / 60 }}"
+          hub: "{{ states('input_text.tp_nest') }}"
+          lampen: >-
+            {{ [states('input_text.tp_s1'),states('input_text.tp_s2'),states('input_text.tp_slamp')]
+               | select('match','^light[.]') | unique | list }}
+      - condition: template
+        value_template: >-
+          {{ rest|float <= duur|int and rest|float > -5 and
+             (herhaal == 'Dagelijks' or (herhaal == 'Werkdagen' and wd|int < 5) or
+              (herhaal == 'Weekend' and wd|int >= 5)) and states('input_text.tp_gestopt') != dag|string }}
+      - if:
+          - condition: template
+            value_template: "{{ rest|float > 0 and hub.startswith('media_player.') and has_value(hub) and states('input_text.tp_cast_dag') != dag|string }}"
+        then:
+          - sequence:
+              - action: script.tp_nachtkast
+              - action: input_text.set_value
+                target: {entity_id: input_text.tp_cast_dag}
+                data: {value: "{{ dag }}"}
+            continue_on_error: true
+      - if:
+          - condition: template
+            value_template: "{{ rest|float <= 0 and states('input_text.tp_geluid_dag') != dag|string and hub.startswith('media_player.') and has_value(hub) }}"
+        then:
+          - action: script.turn_on
+            target: {entity_id: script.tp_weksignaal}
+            data:
+              variables: {dag: "{{ dag }}"}
+      - if:
+          - condition: template
+            value_template: "{{ rest|float > -1 or trigger.platform == 'homeassistant' }}"
+        then:
+          - repeat:
+              for_each: "{{ lampen }}"
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: "{{ has_value(repeat.item) }}"
+                  then:
+                    - action: light.turn_on
+                      continue_on_error: true
+                      target: {entity_id: "{{ repeat.item }}"}
+                      data:
+                        brightness_pct: "{{ [1, [100, ((1-rest|float/duur|int)*100)|round(0)|int]|min]|max }}"
+                        transition: "{{ 0 if rest|float <= 0 or rest|float >= duur|int - 0.1 else 55 }}"

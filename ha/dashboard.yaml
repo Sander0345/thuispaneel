@@ -1,0 +1,14 @@
+title: Thuis
+views:
+  - title: Overzicht
+    path: gang
+    type: panel
+    cards:
+      - type: custom:thuis-paneel
+        view: home
+  - title: Nachtkast
+    path: nachtkast
+    type: masonry
+    cards:
+      - type: custom:thuis-paneel
+        view: nest

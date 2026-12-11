@@ -1,0 +1,12 @@
+# Voeg deze sleutels samen met bestaande blokken. Maak geen dubbele sleutels.
+homeassistant:
+  packages: !include_dir_named packages
+
+lovelace:
+  dashboards:
+    thuis-paneel:
+      mode: yaml
+      title: Thuis
+      icon: mdi:home-outline
+      show_in_sidebar: true
+      filename: dashboards/thuispaneel.yaml
