@@ -1,4 +1,4 @@
-import {all,spots,tvLights,demoState,helper,valid,active,fields,welcome,eventRows} from './model.js';
+import {all,spots,tvLights,demoState,helper,valid,active,fields,welcome,eventRows} from './model.js?v=2.1';
 const store='thuispaneel-demo-v1';
 export function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 export function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}

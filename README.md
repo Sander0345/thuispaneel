@@ -20,7 +20,7 @@ De agenda opent als een weekrooster met uren, een aparte rij voor de hele dag en
 2. Kopieer de map `config/www/thuispaneel`, het bestand `config/dashboards/thuispaneel.yaml` en het bestand `config/packages/thuispaneel.yaml` naar dezelfde plekken in je configuratiemap. Maak alleen ontbrekende mappen aan. Laat bestaande bestanden van andere dashboards staan.
 3. Kopieer `media/thuispaneel-wekker.wav` naar `/media/thuispaneel-wekker.wav`. Bij Home Assistant Container moet de mediamap ook in de container als `/media` beschikbaar zijn. Gebruik je geen `default_config`, schakel dan ook `media_source:` in. Controleer in de mediabrowser onder Mijn media of de toon afspeelt op je Nest Hub.
 4. Voeg de onderdelen uit `configuratievoorbeeld.yaml` samen met je bestaande `configuration.yaml`. Gebruik bestaande blokken voor `homeassistant` en `lovelace`. Heb je al een map voor packages, plaats het pakket daar. Vervang je bestaande configuratie niet. Voer de configuratiecontrole in Home Assistant uit en herstart.
-5. Voeg bij Instellingen, Dashboards, menu rechtsboven, Bronnen de URL `/local/thuispaneel/paneel.js?v=2` als JavaScript-module toe. Zie je Bronnen niet, schakel Geavanceerde modus in je profiel in. Beheer je dashboardbronnen al in YAML, voeg deze URL met `type: module` aan je bestaande bronnenlijst toe. Vernieuw de pagina.
+5. Voeg bij Instellingen, Dashboards, menu rechtsboven, Bronnen de URL `/local/thuispaneel/paneel.js?v=2.1` als JavaScript-module toe. Zie je Bronnen niet, schakel Geavanceerde modus in je profiel in. Beheer je dashboardbronnen al in YAML, voeg deze URL met `type: module` aan je bestaande bronnenlijst toe. Vernieuw de pagina.
 6. Open **Thuis** in de zijbalk en tik op Instellen. Kies als beheerder je apparaten en agenda uit de lijst. De server bewaart je keuzes voor beide schermen.
 7. Open op de iPad `/thuis-paneel/gang` op je eigen Home Assistant-adres. In Safari kun je via Deel en Zet op beginscherm een vaste knop maken. Kies voor de Nest Hub in Instellen **Toon op Nest Hub**. Daarvoor gebruikt Home Assistant het dashboard `thuis-paneel` en de view `nachtkast`.
 
@@ -28,7 +28,7 @@ Wil je een eigen dashboard behouden, voeg dan de kaart `type: custom:thuis-panee
 
 ## Bijwerken vanaf de eerste versie
 
-Pak het nieuwe pakket uit en vervang de bestanden van Thuispaneel in je configuratiemap. Laat andere dashboards ongemoeid. Vervang ook het Thuispaneel-package om de lichtsensor toe te voegen. Controleer de configuratie, herstart Home Assistant en wijzig de bestaande resource naar `/local/thuispaneel/paneel.js?v=2`. Je bestaande apparaatkeuzes blijven bewaard via dezelfde helpers.
+Pak het nieuwe pakket uit en vervang de bestanden van Thuispaneel in je configuratiemap. Laat andere dashboards ongemoeid. Vervang ook het Thuispaneel-package om de lichtsensor toe te voegen. Controleer de configuratie, herstart Home Assistant en wijzig de bestaande resource naar `/local/thuispaneel/paneel.js?v=2.1`. Je bestaande apparaatkeuzes blijven bewaard via dezelfde helpers.
 
 ## Apparaten kiezen
 

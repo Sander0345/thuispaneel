@@ -1,6 +1,6 @@
-import {all,welcome,parts,active,escape as e} from './model.js';
-import {icon} from './art.js';
-import {atmosphere} from './atmosphere.js';
+import {all,welcome,parts,active,escape as e} from './model.js?v=2.1';
+import {icon} from './art.js?v=2.1';
+import {atmosphere} from './atmosphere.js?v=2.1';
 
 const shortDay=(date,tz)=>new Intl.DateTimeFormat('nl-NL',{weekday:'short',timeZone:tz}).format(new Date(date+'T12:00:00Z')).replace('.','');
 const degree=n=>Number.isFinite(n)?Math.round(n)+'°':'—';
@@ -21,11 +21,11 @@ export function photoLayer(w,className=''){
  const a=atmosphere(w);
  return '<span class="wx-photo '+e(className)+(a.night?' wx-night':'')+'" aria-hidden="true">'+(a.url?'<img alt="" draggable="false" style="object-position:'+e(a.position||'50% 50%')+'" src="'+e(a.url)+'">':'')+'</span><span class="wx-shade" aria-hidden="true"></span>'+(a.motion==='rain'?'<span class="rainfall" aria-hidden="true"></span>':'');
 }
-export function weatherBanner(host){
+export function weatherBanner(host,detail=false){
  const w=freshWx(host),now=new Date(),tz=host.c.timezone,local=parts(now,tz),hourly=w?.hours?.filter(h=>h.time>local.date+'T'+local.time).slice(0,4)||[];
  const cells=hourly.length>=3?hourly.map(h=>[h.time.slice(11,13)+'u',h.code,h.day,h.temp]):(w?.days||[]).slice(1,5).map(d=>[shortDay(d.date,tz),d.code??null,true,d.max]);
  let chart=cells.map(([label,code,day,num])=>'<span class="forecell"><span>'+e(label)+'</span>'+skyIcon(code,day,21)+'<b>'+degree(num)+'</b></span>').join('');
- return '<button class="wx-banner" data-a="nav:weather" aria-label="Weersverwachting voor Culemborg">'+photoLayer(w)+'<span class="wx-inner"><span class="currentwx"><span class="wplace">'+icon('pin',14)+'Culemborg</span><strong class="bigtemp">'+(w?degree(w.temp):'—')+'</strong><span class="condition">'+(w?e(w.label):e(host.wxMsg||'Weer ophalen…'))+'</span>'+(w?'<span class="hilo">'+(host.weatherStale?'Laatste meting · ':'')+'H '+degree(w.days[0]?.max)+'　L '+degree(w.days[0]?.min)+'</span>':'')+'</span>'+(chart?'<span class="wx-strip">'+chart+'</span>':'')+'</span></button>'
+ return (detail?'<div class="wx-banner">':'<button class="wx-banner" data-a="nav:weather" aria-label="Weersverwachting voor Culemborg">')+photoLayer(w)+'<span class="wx-inner"><span class="currentwx"><span class="wplace">'+icon('pin',14)+'Culemborg</span><strong class="bigtemp">'+(w?degree(w.temp):'—')+'</strong><span class="condition">'+(w?e(w.label):e(host.wxMsg||'Weer ophalen…'))+'</span>'+(w?'<span class="hilo">'+(host.weatherStale?'Laatste meting · ':'')+'H '+degree(w.days[0]?.max)+'　L '+degree(w.days[0]?.min)+'</span>':'')+'</span>'+(chart?'<span class="wx-strip">'+chart+'</span>':'')+'</span>'+(detail?'</div>':'</button>')
 }
 export function powerState(c){
  const lights=c.lightSummary(all);
@@ -51,5 +51,5 @@ export function glance(host){const a=host.c.alarm,f=miniEvent(host.events?.[0],h
 export function fullWeather(host){
  const w=freshWx(host);
  const date=new Intl.DateTimeFormat('nl-NL',{weekday:'long',day:'numeric',month:'short',timeZone:host.c.timezone});
- return host.details('Weer',weatherBanner(host)+(w?'<section class="panel"><h2>Komende vijf dagen</h2>'+w.days.map(d=>'<div class="daily"><strong>'+e(date.format(new Date(d.date+'T12:00:00Z')))+'</strong>'+skyIcon(d.code,true,24)+'<span>'+e(d.label)+'</span><span class="daily-rain">'+(Number.isFinite(d.rain)?d.rain+'%':'')+'</span><b>'+degree(d.min)+' / '+degree(d.max)+'</b></div>').join('')+'</section>':'<p class="info">'+e(host.wxMsg)+'</p>')+'<div class="wx-credit"><button class="btn" data-a="weather">'+icon('cloud',17)+' Vernieuwen</button><span>'+(w?'Meting '+e(w.time?.replace('T',' '))+' · ':'')+'<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span></div>')
+ return host.details('Weer',weatherBanner(host,true)+(w?'<section class="panel"><h2>Komende vijf dagen</h2>'+w.days.map(d=>'<div class="daily"><strong>'+e(date.format(new Date(d.date+'T12:00:00Z')))+'</strong>'+skyIcon(d.code,true,24)+'<span>'+e(d.label)+'</span><span class="daily-rain">'+(Number.isFinite(d.rain)?d.rain+'%':'')+'</span><b>'+degree(d.min)+' / '+degree(d.max)+'</b></div>').join('')+'</section>':'<p class="info">'+e(host.wxMsg)+'</p>')+'<div class="wx-credit"><button class="btn" data-a="weather">'+icon('cloud',17)+' Vernieuwen</button><span>'+(w?'Meting '+e(w.time?.replace('T',' '))+' · ':'')+'<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span></div>')
 }

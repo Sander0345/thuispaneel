@@ -16,3 +16,8 @@ test('hourly input is validated and daily fallback remains available',()=>{
  assert.equal(w.hours.length,1);assert.equal(w.hours[0].temp,0);assert.equal(w.days[0].code,3);
  assert.match(weatherBanner({wx:w,c:new Controller(true)}),/Culemborg/);
 });
+test('the browser loads one version of all dashboard modules after an upgrade',async()=>{
+ const fs=await import('node:fs/promises');const folder=new URL('../web/',import.meta.url),entry=await fs.readFile(new URL('../index.html',import.meta.url),'utf8'),ver=entry.match(/paneel\.js\?v=([\d.]+)/)[1];
+ for(const file of (await fs.readdir(folder)).filter(f=>f.endsWith('.js'))){
+ const src=await fs.readFile(new URL(file,folder),'utf8');for(const m of src.matchAll(/(?:\bfrom\s+|\bimport\s+)['"](\.\/[^'"]+\.js[^'"]*)['"]/g))assert.ok(m[1].endsWith('?v='+ver),file+' imports '+m[1]);}
+});

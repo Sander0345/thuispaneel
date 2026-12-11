@@ -1,6 +1,6 @@
-import {escape as esc, parts, wakePhase} from './model.js';
-import {icon} from './art.js';
-import './time-wheel.js';
+import {escape as esc, parts, wakePhase} from './model.js?v=2.1';
+import {icon} from './art.js?v=2.1';
+import './time-wheel.js?v=2.1';
 
 const DAY=86400000, DATE=/^\d{4}-\d{2}-\d{2}$/, TIME=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const civil=d=>new Date(d+'T12:00:00Z');

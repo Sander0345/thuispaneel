@@ -1,4 +1,4 @@
-import {rooms, spots, tvLights, fields, active, escape as esc} from './model.js';
+import {rooms, spots, tvLights, fields, active, escape as esc} from './model.js?v=2.1';
 
 const groups = {
   woon: { name:'Woonkamer', room:'woon', description:'4 spots', icon:'spots', tone:'wheat', keys:spots },
