@@ -20,12 +20,19 @@ export class Controller{
  async call(domain,service,data={}){if(!this.online)throw Error('Geen verbinding met Home Assistant.');return this.hass.callService(domain,service,data)}
  require(keys){if(!keys.every(k=>this.available(k)))throw Error('Koppel eerst alle apparaten voor deze bediening. Controleer ook of ze bereikbaar zijn.')}
  async lights(keys,on,level){
- this.require(keys);if((this.mode==='all'&&keys.some(k=>spots.includes(k)||tvLights.includes(k)))||(['tv','other'].includes(this.mode)&&keys.some(k=>tvLights.includes(k))))throw Error('Stop eerst de beeldsynchronisatie.');
+ this.require(keys);if((['all','other'].includes(this.mode)&&keys.some(k=>spots.includes(k)||tvLights.includes(k)))||(this.mode==='tv'&&keys.some(k=>tvLights.includes(k))))throw Error('Stop eerst de beeldsynchronisatie.');
  if(this.demo){keys.forEach(k=>{this.mem.on[k]=on;if(level)this.mem.levels[k]=level});this.save();return}
  await this.call('light',on?'turn_on':'turn_off',{entity_id:keys.map(k=>this.map(k)),...(on&&level?{brightness_pct:level}:{})});
  }
  async device(key,on){this.require([key]);if(this.demo){this.mem.devices[key]=on;this.save();return}
  const domain=fields.find(x=>x.key===key).domain;await this.call(domain,on?'turn_on':'turn_off',{entity_id:this.map(key)})}
+ async setFanLevel(value){
+ this.require(['fan']);
+ if(!Number.isInteger(value)||value<0||value>100)throw Error('Kies een snelheid van 0 tot 100 procent.');
+ if(this.demo){this.mem.devices.fan=value>0;if(value>0)this.mem.fanPct=value;this.save();return}
+ if(!((Number(this.states[this.map('fan')]?.attributes?.supported_features)||0)&1))throw Error('Deze ventilator ondersteunt alleen aan en uit.');
+ await this.call('fan','set_percentage',{entity_id:this.map('fan'),percentage:value})
+ }
  async stopSync(){
  if(this.demo){this.mem.sync='off';this.save();return}
  if(!this.map('sync'))return;this.require(['sync']);if(this.state('sync')==='off')return;
@@ -60,9 +67,30 @@ export class Controller{
  }
  async dismiss(date){if(this.demo){this.mem.dismissed=date;this.save();return}await this.call('script','tp_stop_wekker',{dag:date})}
  async cast(){this.require(['nest']);await this.call('cast','show_lovelace_view',{entity_id:this.map('nest'),dashboard_path:'thuis-paneel',view_path:'nachtkast'})}
- async agenda(now=new Date()){
- if(this.demo){let dt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'});let d=dt.format(now),t=dt.format(new Date(now.getTime()+86400000));return [{title:'Samen eten',start:d+'T18:30:00',end:d+'T19:30:00'},{title:'Boodschappen',start:t+'T10:00:00',end:t+'T10:30:00'}]}
- if(!this.map('calendar'))throw Error('Kies je agenda bij Koppelingen.');this.require(['calendar']);const from=new Date(now.valueOf()),end=new Date(now.valueOf()+7*86400000);
- const args=new URLSearchParams({start:from.toISOString(),end:end.toISOString()});const rows=await this.hass.callApi('GET','calendars/'+encodeURIComponent(this.map('calendar'))+'?'+args);return eventRows(rows);
+ async agenda(now=new Date(),until=null){
+ const from=new Date(now.valueOf()),end=until?new Date(until.valueOf()):new Date(now.valueOf()+7*86400000);
+ if(this.demo){
+   const dates=new Intl.DateTimeFormat('sv-SE',{timeZone:this.timezone,year:'numeric',month:'2-digit',day:'2-digit'});
+   const anchor=new Date(dates.format(new Date())+'T12:00:00Z');anchor.setUTCDate(anchor.getUTCDate()-(anchor.getUTCDay()+6)%7);
+   const day=n=>new Date(+anchor+n*86400000).toISOString().slice(0,10);
+   const templates=[
+     [0,1,'10:00','11:30','Weekplanning','purple'],[0,1,'13:00','14:15','Samen lunchen','mint'],
+     [1,1,'09:00','10:00','Hardlopen','amber'],[1,1,'14:00','16:00','Werkplaats','cyan'],
+     [2,1,'11:00','12:00','Koffie met een vriend','mint'],[2,1,'16:00','17:00','Sporten','amber'],
+     [3,1,'09:30','11:00','Projectoverleg','purple'],[3,1,'10:30','12:00','Inloopspreekuur','cyan'],
+     [4,1,'13:00','14:30','Werkplaats','cyan'],[4,1,'18:30','20:00','Samen eten','rose'],
+     [5,1,'10:00','11:00','Boodschappen','mint'],[6,1,'12:00','14:00','Familielunch','rose'],
+     [5,2,'','','Weekend vrij','purple']
+   ];
+   const first=dates.format(from),last=dates.format(end);
+   return templates.map(([d,duration,s,e,title,tone])=>({title,tone,start:day(d)+(s?'T'+s+':00':''),end:s?day(d)+'T'+e+':00':day(d+duration)}))
+    .filter(x=>x.end.slice(0,10)>=first&&x.start.slice(0,10)<=last)
+    .filter(x=>{const at=dt=>new Intl.DateTimeFormat('sv-SE',{timeZone:this.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(dt).replace(' ','T');
+        const stamp=s=>s.length===10?s+'T00:00:00':s;
+        return stamp(x.end)>at(from)&&stamp(x.start)<at(end)})
+    .sort((a,b)=>a.start.localeCompare(b.start));
+ }
+ if(!this.map('calendar'))throw Error('Kies je agenda bij Koppelingen.');this.require(['calendar']);
+ const args=new URLSearchParams({start:from.toISOString(),end:end.toISOString()});const rows=await this.hass.callApi('GET','calendars/'+encodeURIComponent(this.map('calendar'))+'?'+args);return rows.flatMap(row=>eventRows([row]).map(event=>({ ...event,...(typeof row.location==='string'&&row.location?{location:row.location}:{}) }))).sort((a,b)=>a.start.localeCompare(b.start));
  }
 }

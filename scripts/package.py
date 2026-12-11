@@ -21,7 +21,9 @@ def chime():
 if __name__=='__main__':
     dest=base/'thuispaneel-installatie.zip'
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        for f in sorted((base/'web').glob('*.js')):z.write(f,'config/www/thuispaneel/'+f.name)
-        for src,target in [('ha/dashboard.yaml','config/dashboards/thuispaneel.yaml'),('ha/thuispaneel.yaml','config/packages/thuispaneel.yaml'),('ha/configuratievoorbeeld.yaml','configuratievoorbeeld.yaml'),('README.md','LEESMIJ.md')]:z.write(base/src,target)
+        for f in sorted((base/'web').rglob('*')):
+            if f.is_file() and not any(s.startswith('.') for s in f.relative_to(base/'web').parts):
+                z.write(f,'config/www/thuispaneel/'+f.relative_to(base/'web').as_posix())
+        for src,target in [('ha/dashboard.yaml','config/dashboards/thuispaneel.yaml'),('ha/thuispaneel.yaml','config/packages/thuispaneel.yaml'),('ha/configuratievoorbeeld.yaml','configuratievoorbeeld.yaml'),('README.md','LEESMIJ.md'),('ASSETS.md','config/www/thuispaneel/ASSETS.md')]:z.write(base/src,target)
         z.writestr('media/thuispaneel-wekker.wav',chime())
     print(dest.name, dest.stat().st_size)

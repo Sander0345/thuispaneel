@@ -54,6 +54,9 @@ input_text:
   tp_nest:
     name: "Thuis · Slaapkamer · Google Nest Hub"
     max: 180
+  tp_lux:
+    name: "Thuis · Slaapkamer · Lichtsensor in lux"
+    max: 180
   tp_sync:
     name: "Thuis · Hue Sync · Beeldsynchronisatie"
     max: 180
